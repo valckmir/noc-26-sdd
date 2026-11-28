@@ -14,8 +14,9 @@ cathotel feedback list
   ```
 
   Columns: submission date, reservation code, stay dates, rating, review.
+  Line breaks inside a review are printed as spaces.
 - Prints `No feedback yet.` when nothing is stored.
 - Uses the same Pydantic Settings, `.env`, and SQLite database as the customer
-  application; exits with a non-zero status if the database cannot be read.
+  application.
 - The operating environment is responsible for allowing only staff to invoke the
   command.

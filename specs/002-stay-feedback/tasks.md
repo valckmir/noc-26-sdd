@@ -44,12 +44,12 @@
 
 ### Tests for User Story 2
 
-- [ ] T006 [P] [US2] Add Typer CLI integration tests for listing stored feedback and for the empty message in `tests/integration/test_feedback_cli.py`.
+- [X] T006 [P] [US2] Add Typer CLI integration tests for listing stored feedback and for the empty message in `tests/integration/test_feedback_cli.py`.
 
 ### Implementation for User Story 2
 
 - [X] T007 [US2] Implement `list_feedback` returning feedback with its reservation, newest first, in `src/cathotel/services/feedback.py`.
-- [ ] T008 [US2] Add the `feedback list` command to `src/cathotel/cli.py` per `contracts/staff-cli.md`, using shared settings and the feedback service.
+- [X] T008 [US2] Add the `feedback list` command to `src/cathotel/cli.py` per `contracts/staff-cli.md`, using shared settings and the feedback service.
 
 **Checkpoint**: Staff can read every stored feedback entry.
 
@@ -57,7 +57,7 @@
 
 ## Phase 4: Polish & Cross-Cutting Concerns
 
-- [ ] T009 [P] Document leaving feedback and the `cathotel feedback list` command in `README.md`.
+- [X] T009 [P] Document leaving feedback and the `cathotel feedback list` command in `README.md`.
 - [ ] T010 Run `uv run pytest` and validate the flows in `specs/002-stay-feedback/quickstart.md`.
 
 ---
