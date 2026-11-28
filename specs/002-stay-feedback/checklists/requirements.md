@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,6 +31,6 @@
 
 ## Notes
 
-- Three [NEEDS CLARIFICATION] markers remain (review requirement and length,
-  feedback eligibility timing, staff access path); resolve them with
-  `/speckit.clarify` before `/speckit.plan`.
+- Clarification session 2026-11-28 resolved review requirement and length,
+  feedback eligibility timing, rating scale, and staff access path. All checklist
+  items pass.

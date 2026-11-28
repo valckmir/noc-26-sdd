@@ -8,6 +8,15 @@
 
 **Input**: User description: "To better understand and improve customer satisfaction, we need to provide customers with a feedback form. The form should allow them to rate their experience and provide a short written review of the services received."
 
+## Clarifications
+
+### Session 2026-11-28
+
+- Q: When should a customer be able to submit stay feedback? → A: Only for a non-cancelled reservation once its departure date has arrived in the facility's configured IANA timezone (`HOTEL_TIMEZONE`).
+- Q: What rating scale should the feedback form use? → A: Whole-number rating from 1 to 5.
+- Q: Is the short written review required, and how long can it be? → A: Required; non-empty after trimming and at most 500 characters.
+- Q: How should staff read the collected feedback? → A: Through the existing staff command-line access path, with a command that lists feedback.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Leave Feedback for a Stay (Priority: P1)
@@ -19,23 +28,25 @@ satisfied I am.
 **Why this priority**: Collecting feedback is the core value of the feature;
 without it there is nothing for staff to learn from.
 
-**Independent Test**: Use the code of a reservation whose stay is eligible for
-feedback, submit a rating and a review, and verify the feedback is stored for
+**Independent Test**: Use the code of an active reservation whose departure date
+has arrived, submit a rating and a review, and verify the feedback is stored for
 that reservation and a thank-you message is shown.
 
 **Acceptance Scenarios**:
 
-1. **Given** a reservation eligible for feedback without feedback yet, **When**
-   the customer opens it by its code, selects a rating, writes a review, and
-   submits, **Then** the feedback is saved and a thank-you message is shown.
-2. **Given** the customer has not selected a rating or entered an invalid review,
-   **When** they submit, **Then** the problem is identified and no feedback is
-   saved.
+1. **Given** an active reservation whose departure date has arrived and that has
+   no feedback yet, **When** the customer opens it by its code, selects a rating
+   from 1 to 5, writes a review, and submits, **Then** the feedback is saved and a
+   thank-you message is shown.
+2. **Given** the customer leaves the review empty, whitespace-only, or longer than
+   500 characters, **When** they submit, **Then** the problem is identified and no
+   feedback is saved.
 3. **Given** a reservation that already has feedback, **When** the customer opens
    it by its code, **Then** the submitted feedback is shown and no form to submit
    or change feedback is offered.
-4. **Given** a reservation that is not eligible for feedback, **When** the customer
-   opens it by its code, **Then** no feedback form is offered.
+4. **Given** a reservation whose departure date has not arrived yet, or a
+   cancelled reservation, **When** the customer opens it by its code, **Then** no
+   feedback form is offered and a direct submission is refused.
 
 ---
 
@@ -47,8 +58,8 @@ understand customer satisfaction and improve the services.
 **Why this priority**: Feedback improves satisfaction only when staff can read it;
 it depends on feedback first being collected.
 
-**Independent Test**: Store feedback for several reservations, use the staff
-access path to list it, and verify each entry shows its reservation code, stay
+**Independent Test**: Store feedback for several reservations, run the staff CLI
+feedback listing, and verify each entry shows its reservation code, stay
 dates, rating, and review.
 
 **Acceptance Scenarios**:
@@ -67,9 +78,14 @@ dates, rating, and review.
 - Submitted feedback cannot be modified, matching the no-modification policy for
   reservations.
 - Cancelled reservations cannot receive feedback.
+- Feedback becomes possible on the departure date itself, determined in the
+  facility's configured IANA timezone (`HOTEL_TIMEZONE`); before that date it is
+  refused.
 - An unknown or invalid reservation code discloses nothing, as in reservation
   lookup.
-- Empty or whitespace-only reviews are invalid.
+- Empty or whitespace-only reviews are invalid; surrounding whitespace is trimmed
+  before the 500-character limit is checked.
+- A rating outside the whole numbers 1 to 5 is invalid.
 - No external notification is sent when feedback is submitted.
 
 ## Requirements *(mandatory)*
@@ -78,21 +94,21 @@ dates, rating, and review.
 
 - **FR-001**: The system MUST let a customer leave feedback for a reservation
   identified by its reservation code, without registration or login.
-- **FR-002**: Feedback MUST consist of a whole-number rating from 1 to 5 and a
-  written review [NEEDS CLARIFICATION: is the written review required, and what
-  is its maximum length?].
+- **FR-002**: Feedback MUST consist of a required whole-number rating from 1 to 5
+  and a required written review that is non-empty after trimming and at most 500
+  characters long.
 - **FR-003**: The system MUST accept feedback only for a reservation that is not
-  cancelled and [NEEDS CLARIFICATION: from when may feedback be submitted —
-  after the stay ends, from check-in, or at any time?].
+  cancelled and whose departure date is on or before the current date in the
+  facility's configured IANA timezone (`HOTEL_TIMEZONE`).
 - **FR-004**: The system MUST accept at most one feedback per reservation and
   MUST NOT allow feedback to be modified after submission.
 - **FR-005**: The system MUST show the customer the outcome of a submission in
   the application, and show previously submitted feedback when the reservation
   is opened again.
-- **FR-006**: Staff MUST be able to read all submitted feedback with its
-  reservation code and stay dates [NEEDS CLARIFICATION: through which staff
-  access path is feedback read?]. The customer-facing application MUST NOT
-  expose other customers' feedback.
+- **FR-006**: Through the separate staff access path, staff MUST be able to list
+  all submitted feedback with its reservation code, stay dates, rating, review,
+  and submission date. The customer-facing application MUST NOT expose other
+  customers' feedback or a staff feedback listing.
 - **FR-007**: The system MUST NOT send external notifications about feedback.
 
 ### Key Entities *(include if feature involves data)*
@@ -120,6 +136,8 @@ dates, rating, and review.
 - One reservation describes one cat's stay, so one feedback per reservation is
   sufficient.
 - A 1–5 rating is the common, easily understood satisfaction scale.
+- The staff access path is the same environment-protected command-line access
+  used for capacity import; no separate staff authentication is added.
 - Feedback is anonymous apart from its link to the reservation; no customer
   contact details are collected.
 - Feedback analytics, replies to customers, and public display of reviews are out
