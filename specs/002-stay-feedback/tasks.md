@@ -58,7 +58,7 @@
 ## Phase 4: Polish & Cross-Cutting Concerns
 
 - [X] T009 [P] Document leaving feedback and the `cathotel feedback list` command in `README.md`.
-- [ ] T010 Run `uv run pytest` and validate the flows in `specs/002-stay-feedback/quickstart.md`.
+- [X] T010 Run `uv run pytest` and validate the flows in `specs/002-stay-feedback/quickstart.md`.
 
 ---
 
