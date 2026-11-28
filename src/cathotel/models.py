@@ -43,3 +43,17 @@ class Reservation(SQLModel, table=True):
     @property
     def display_code(self) -> str:
         return f"{self.code[:3]}-{self.code[3:]}"
+
+
+class Feedback(SQLModel, table=True):
+    __tablename__ = "feedback"
+    __table_args__ = (
+        CheckConstraint("rating BETWEEN 1 AND 5"),
+        CheckConstraint("length(review) BETWEEN 1 AND 500"),
+    )
+
+    id: int | None = Field(default=None, primary_key=True)
+    reservation_id: int = Field(foreign_key="reservation.id", unique=True)
+    rating: int
+    review: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))

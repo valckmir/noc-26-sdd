@@ -7,6 +7,13 @@ from cathotel.config import get_settings
 from cathotel.database import create_database_engine, create_db_and_tables
 from cathotel.services.dates import facility_today
 from cathotel.models import ReservationStatus
+from cathotel.services.feedback import (
+    MAX_REVIEW_LENGTH,
+    FeedbackError,
+    can_leave_feedback,
+    get_feedback,
+    submit_feedback,
+)
 from cathotel.services.reservations import (
     ReservationError,
     check_availability,
@@ -190,6 +197,8 @@ def manage_reservation() -> None:
     ]
     st.write("Optional services: " + (", ".join(selected_services) if selected_services else "None"))
 
+    feedback_section(engine, settings, reservation)
+
     if reservation.status == ReservationStatus.CANCELLED:
         if st.session_state.pop("just_cancelled", False):
             st.success(f"Reservation {reservation.display_code} is cancelled.")
@@ -223,6 +232,47 @@ def manage_reservation() -> None:
     if keep_col.button("Keep reservation"):
         st.session_state["confirm_cancellation"] = False
         st.rerun()
+
+
+def feedback_section(engine, settings, reservation) -> None:
+    with Session(engine) as session:
+        feedback = get_feedback(session, reservation)
+    if feedback is not None:
+        if st.session_state.pop("feedback_sent", False):
+            st.success("Thank you for your feedback!")
+        st.subheader("Your feedback")
+        st.write(f"Rating: {'★' * feedback.rating} ({feedback.rating}/5)")
+        st.write(feedback.review)
+        return
+    if not can_leave_feedback(reservation, hotel_timezone=settings.hotel_timezone):
+        return
+
+    st.subheader("Rate your stay")
+    with st.form("feedback_form"):
+        rating = st.radio(
+            "Rating",
+            [1, 2, 3, 4, 5],
+            index=None,
+            horizontal=True,
+            format_func=lambda stars: "★" * stars,
+        )
+        review = st.text_area("Review", max_chars=MAX_REVIEW_LENGTH)
+        send = st.form_submit_button("Send feedback")
+
+    if send:
+        try:
+            with Session(engine) as session:
+                submit_feedback(
+                    session,
+                    reservation.code,
+                    rating=rating,
+                    review=review,
+                    hotel_timezone=settings.hotel_timezone,
+                )
+            st.session_state["feedback_sent"] = True
+            st.rerun()
+        except FeedbackError as error:
+            st.error(str(error))
 
 
 if __name__ == "__main__":

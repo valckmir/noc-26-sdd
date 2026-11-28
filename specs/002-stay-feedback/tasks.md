@@ -10,7 +10,7 @@
 
 **Purpose**: Provide the feedback storage model used by both stories. No setup is needed; the project and dependencies already exist.
 
-- [ ] T001 Define the `Feedback` SQLModel in `src/cathotel/models.py` with a unique `reservation_id` foreign key to `reservation.id`, `rating` constrained to 1–5, `review` constrained to 1–500 characters, and a UTC `created_at` timestamp, per `data-model.md`.
+- [X] T001 Define the `Feedback` SQLModel in `src/cathotel/models.py` with a unique `reservation_id` foreign key to `reservation.id`, `rating` constrained to 1–5, `review` constrained to 1–500 characters, and a UTC `created_at` timestamp, per `data-model.md`.
 
 **Checkpoint**: `create_db_and_tables` creates the `feedback` table in new and existing databases.
 
@@ -24,13 +24,13 @@
 
 ### Tests for User Story 1
 
-- [ ] T002 [P] [US1] Add feedback-service tests for eligibility (departure date today/past/future in `HOTEL_TIMEZONE`, cancelled reservation), rating range 1–5, trimmed required review up to 500 characters, unknown code, and refusal of a second submission in `tests/unit/test_feedback_service.py`.
-- [ ] T003 [P] [US1] Add Streamlit AppTest coverage for the feedback form on an eligible reservation, the thank-you message, submitted feedback shown without a form on reopening, and no form for a future stay in `tests/acceptance/test_customer_feedback.py`.
+- [X] T002 [P] [US1] Add feedback-service tests for eligibility (departure date today/past/future in `HOTEL_TIMEZONE`, cancelled reservation), rating range 1–5, trimmed required review up to 500 characters, unknown code, and refusal of a second submission in `tests/unit/test_feedback_service.py`.
+- [X] T003 [P] [US1] Add Streamlit AppTest coverage for the feedback form on an eligible reservation, the thank-you message, submitted feedback shown without a form on reopening, and no form for a future stay in `tests/acceptance/test_customer_feedback.py`.
 
 ### Implementation for User Story 1
 
-- [ ] T004 [US1] Implement `can_leave_feedback`, `get_feedback`, and `submit_feedback` with `FeedbackError` in `src/cathotel/services/feedback.py`; look up the reservation by code, enforce eligibility and validation, store the trimmed review, and refuse a second feedback per reservation.
-- [ ] T005 [US1] Add the feedback section to the "Manage reservation" flow in `src/cathotel/web.py` per `contracts/customer-ui.md`; show submitted feedback, or a 1–5 rating and 500-character review form for eligible reservations, delegating all rules to the feedback service.
+- [X] T004 [US1] Implement `can_leave_feedback`, `get_feedback`, and `submit_feedback` with `FeedbackError` in `src/cathotel/services/feedback.py`; look up the reservation by code, enforce eligibility and validation, store the trimmed review, and refuse a second feedback per reservation.
+- [X] T005 [US1] Add the feedback section to the "Manage reservation" flow in `src/cathotel/web.py` per `contracts/customer-ui.md`; show submitted feedback, or a 1–5 rating and 500-character review form for eligible reservations, delegating all rules to the feedback service.
 
 **Checkpoint**: Customers can leave exactly one feedback for a finished stay.
 
@@ -48,7 +48,7 @@
 
 ### Implementation for User Story 2
 
-- [ ] T007 [US2] Implement `list_feedback` returning feedback with its reservation, newest first, in `src/cathotel/services/feedback.py`.
+- [X] T007 [US2] Implement `list_feedback` returning feedback with its reservation, newest first, in `src/cathotel/services/feedback.py`.
 - [ ] T008 [US2] Add the `feedback list` command to `src/cathotel/cli.py` per `contracts/staff-cli.md`, using shared settings and the feedback service.
 
 **Checkpoint**: Staff can read every stored feedback entry.
